@@ -177,12 +177,55 @@ See `dashboard_wireframe.md` for the layout of each page.
 
 ---
 
-## Step 8 — Publish to Power BI Service (Optional)
+## Step 8 — Publish to Power BI Service
 
-1. Click **Home → Publish**
-2. Sign in with your Microsoft/work account
-3. Select workspace → click **Publish**
-4. Access your report at https://app.powerbi.com
+1. Click **Home → Publish** inside Power BI Desktop.
+2. Sign in with your Microsoft / Work / School account.
+3. Select your workspace (e.g. **My Workspace**) → click **Select**.
+4. Wait for the upload confirmation modal ("Publishing to Power BI... Success!").
+5. Click the link provided or open [app.powerbi.com](https://app.powerbi.com) in your web browser.
 
-> ⚠️ The SQLite .db file must be replaced with a cloud database or CSV
-> scheduled refresh for the published report to stay up to date.
+---
+
+## Step 9 — Hosting & Sharing Your Dashboard Online (Public / Portfolio Web Hosting)
+
+To make your dashboard accessible on the web so anyone can view and interact with it:
+
+### Method A — "Publish to Web (Public)" Link & iFrame Embedding (Recommended for Portfolios)
+
+1. Open [app.powerbi.com](https://app.powerbi.com) and log in.
+2. Go to **Workspaces → My Workspace** and open your **Social Media Engagement Analytics** report.
+3. In the top toolbar, click **File → Embed report → Publish to Web (Public)**.
+4. Click **Create embed code**, then click **Publish**.
+5. You will receive two links:
+   - **Public Web Link**: Shareable URL that opens the full-screen interactive dashboard in any web browser without logging in.
+   - **HTML iFrame Code**: Copy this code to embed the live dashboard into your portfolio website or GitHub Pages!
+
+```html
+<!-- Example iFrame to embed in HTML or GitHub Pages -->
+<iframe title="Social Media Engagement Analytics Dashboard" width="1140" height="541.25" src="YOUR_POWER_BI_PUBLIC_LINK_HERE" frameborder="0" allowFullScreen="true"></iframe>
+```
+
+> ⚠️ **Security Note**: "Publish to Web" makes the data publicly readable by anyone with the link. Do not use this for confidential or proprietary enterprise data.
+
+---
+
+### Method B — Don't have a Work / School Account? Free Developer Account Method
+
+Power BI Service requires an organizational email (e.g. `user@company.com` or `student@university.edu`). If you only have a personal `@gmail.com` or `@outlook.com`:
+
+1. Sign up for the **Microsoft 365 Developer Program** (Free 90-day renewable developer tenant).
+2. Get your free developer domain email (e.g. `yourname@yourtenant.onmicrosoft.com`).
+3. Use that email to log into Power BI Desktop and Power BI Service for **100% free hosting**.
+
+---
+
+### Method C — Hosting via GitHub Pages (Embedding Screenshots / iFrame)
+
+You can host your portfolio page on GitHub Pages for free:
+
+1. Create an `index.html` file in your GitHub repository root.
+2. Paste your Power BI iFrame embed code (from Method A) or link the screenshots located in [`screenshots/`](../screenshots/).
+3. Go to **Repository Settings → Pages → Branch: main / root → Save**.
+4. Your website will be live at `https://<your-username>.github.io/<repository-name>/`.
+

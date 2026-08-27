@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Social Media Engagement Analytics Dashboard</title>
+<meta name="description" content="End-to-end YouTube analytics portfolio — API v3, Python/Pandas, SQLite, Power BI."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#060810;--surf:#0c1120;--surf2:#111827;
+  --glass:rgba(255,255,255,0.04);--glass2:rgba(255,255,255,0.07);
+  --bdr:rgba(255,255,255,0.07);--bdr-hi:rgba(99,102,241,0.45);
+  --t1:#f1f5f9;--t2:#94a3b8;--t3:#475569;
+  --indigo:#6366f1;--violet:#8b5cf6;--pink:#ec4899;
+  --cyan:#06b6d4;--emerald:#10b981;--amber:#f59e0b;
+  --grad:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#ec4899 100%);
+  --grad-yt:linear-gradient(135deg,#ff416c 0%,#c0392b 100%);
+  --r:20px;--r2:28px;
+  --tr:all 0.35s cubic-bezier(.4,0,.2,1);
+  --sh:0 8px 32px rgba(0,0,0,.45);
+  --glow:0 0 40px rgba(99,102,241,.25);
+  --font:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);line-height:1.65;overflow-x:hidden}
+#pc{position:fixed;inset:0;z-index:0;pointer-events:none}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;will-change:transform}
+.o1{width:700px;height:700px;background:radial-gradient(circle,rgba(99,102,241,.18) 0%,transparent 70%);top:-200px;left:-200px;animation:f1 18s ease-in-out infinite alternate}
+.o2{width:500px;height:500px;background:radial-gradient(circle,rgba(139,92,246,.14) 0%,transparent 70%);top:40%;right:-150px;animation:f2 22s ease-in-out infinite alternate}
+.o3{width:400px;height:400px;background:radial-gradient(circle,rgba(236,72,153,.10) 0%,transparent 70%);bottom:10%;left:30%;animation:f3 16s ease-in-out infinite alternate}
+@keyframes f1{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,80px) scale(1.1)}}
+@keyframes f2{from{transform:translate(0,0) scale(1)}to{transform:translate(-50px,60px) scale(1.08)}}
+@keyframes f3{from{transform:translate(0,0) scale(1)}to{transform:translate(40px,-60px) scale(1.06)}}
+.C{max-width:1300px;margin:0 auto;padding:0 1.5rem;position:relative;z-index:1}
+/* NAV */
+nav{position:sticky;top:0;z-index:200;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);background:rgba(6,8,16,.8);border-bottom:1px solid var(--bdr)}
+.ni{display:flex;align-items:center;justify-content:space-between;height:72px}
+.nl{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--t1);font-weight:800;font-size:1.1rem;letter-spacing:-.02em}
+.nb{width:40px;height:40px;border-radius:12px;background:var(--grad-yt);display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;box-shadow:0 4px 18px rgba(255,0,0,.4);flex-shrink:0}
+.nls{display:flex;align-items:center;gap:1.75rem;list-style:none}
+.nls a{color:var(--t2);text-decoration:none;font-size:.9rem;font-weight:500;transition:var(--tr);position:relative;padding-bottom:2px}
+.nls a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:var(--grad);transition:width .3s ease;border-radius:2px}
+.nls a:hover{color:var(--t1)}.nls a:hover::after{width:100%}
+.nc{display:flex;align-items:center;gap:10px}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:9px;padding:.7rem 1.4rem;border-radius:12px;font-family:var(--font);font-weight:600;font-size:.9rem;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:var(--tr);white-space:nowrap;position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.08);opacity:0;transition:opacity .2s}
+.btn:hover::before{opacity:1}
+.bb{background:var(--grad);color:#fff;box-shadow:0 4px 24px rgba(99,102,241,.45)}
+.bb:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,.6)}
+.bg{background:var(--glass);color:var(--t1);border-color:var(--bdr);backdrop-filter:blur(8px)}
+.bg:hover{background:var(--glass2);border-color:rgba(255,255,255,.14);transform:translateY(-2px)}
+.by{background:var(--grad-yt);color:#fff;box-shadow:0 4px 20px rgba(255,0,0,.35)}
+.by:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,0,0,.55)}
+.blg{padding:.875rem 2rem;font-size:1rem;border-radius:14px}
+/* SECTIONS */
+.sec{padding:6rem 0}.sec-sm{padding:3.5rem 0}
+/* HEADING SYSTEM */
+.sl{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);padding:5px 14px;border-radius:30px;margin-bottom:1rem}
+.st{font-size:clamp(1.9rem,3vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.18;margin-bottom:1rem}
+.st span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sd{color:var(--t2);font-size:1.05rem;max-width:580px;line-height:1.7}
+.shc{text-align:center}.shc .sl{margin:0 auto 1rem}.shc .sd{margin:0 auto}
+/* HERO */
+.hero{min-height:95vh;display:flex;align-items:center;padding:6rem 0 4rem;position:relative}
+.hc{max-width:900px;margin:0 auto;text-align:center}
+.hey{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:1.75rem;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:30px;font-size:.8rem;font-weight:600;border:1px solid var(--bdr);background:var(--glass);color:var(--t2)}
+.cr{color:#fc8181;border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.07)}
+.cb{color:#93c5fd;border-color:rgba(147,197,253,.3);background:rgba(147,197,253,.07)}
+.cg{color:#6ee7b7;border-color:rgba(110,231,183,.3);background:rgba(110,231,183,.07)}
+.ca{color:#fcd34d;border-color:rgba(252,211,77,.3);background:rgba(252,211,77,.07)}
+.ht{font-size:clamp(2.8rem,6vw,5.2rem);font-weight:900;letter-spacing:-.04em;line-height:1.08;margin-bottom:1.5rem}
+.ht .g{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block}
+.hs{font-size:1.18rem;color:var(--t2);max-width:680px;margin:0 auto 2.5rem;line-height:1.75;font-weight:400}
+.ha{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;margin-bottom:3.5rem}
+.hst{display:flex;justify-content:center;gap:0;flex-wrap:wrap;background:var(--glass);border:1px solid var(--bdr);border-radius:var(--r2);padding:1.25rem 2rem;backdrop-filter:blur(12px);max-width:760px;margin:0 auto}
+.hsi{padding:.6rem 2rem;text-align:center;border-right:1px solid var(--bdr);flex:1;min-width:120px}
+.hsi:last-child{border-right:none}
+.hsv{font-size:1.75rem;font-weight:800;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hsl{font-size:.78rem;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.sck{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.78rem;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;animation:bnc 2s ease-in-out infinite}
+.sck i{font-size:.9rem}
+@keyframes bnc{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+/* PIPELINE */
+.pf{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0;margin-top:2.5rem}
+.ps{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--bdr);border-radius:16px;padding:1.25rem 1.5rem;min-width:130px;transition:var(--tr);cursor:default}
+.ps:hover{background:var(--glass2);border-color:var(--bdr-hi);transform:translateY(-3px);box-shadow:var(--glow)}
+.pi{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.pyt{background:rgba(255,0,0,.12);color:#fc8181}
+.ppy{background:rgba(99,102,241,.12);color:#a5b4fc}
+.pdb{background:rgba(6,182,212,.12);color:#67e8f9}
+.psq{background:rgba(245,158,11,.12);color:#fcd34d}
+.pbi{background:rgba(16,185,129,.12);color:#6ee7b7}
+.pin{background:rgba(139,92,246,.12);color:#c4b5fd}
+.ps span{font-size:.8rem;font-weight:700;color:var(--t2);text-align:center}
+.pa{font-size:1.1rem;color:var(--t3);padding:0 .5rem;flex-shrink:0}
+/* KPI */
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem}
+.kc{background:linear-gradient(145deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.01) 100%);border:1px solid var(--bdr);border-radius:var(--r);padding:1.75rem;position:relative;overflow:hidden;backdrop-filter:blur(12px);transition:var(--tr)}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kgrad,var(--grad))}
+.kc::after{content:'';position:absolute;top:-60px;right:-60px;width:160px;height:160px;border-radius:50%;background:var(--kglow,rgba(99,102,241,.08));pointer-events:none}
+.kc:hover{transform:translateY(-5px);border-color:var(--bdr-hi);box-shadow:var(--sh)}
+.kh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem}
+.kl{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t3)}
+.kiw{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:var(--kib,rgba(99,102,241,.1));color:var(--kic,#a5b4fc)}
+.kn{font-size:2.4rem;font-weight:900;letter-spacing:-.04em;line-height:1;margin-bottom:.5rem;color:var(--t1)}
+.ks{font-size:.82rem;color:var(--t3);display:flex;align-items:center;gap:5px}
+.up{color:var(--emerald)}.neu{color:var(--indigo)}
+/* VIEWER */
+.vw{background:var(--glass);border:1px solid var(--bdr);border-radius:var(--r2);overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.bch{background:var(--surf2);padding:.9rem 1.25rem;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:12px}
+.bds{display:flex;gap:7px}
+.dot{width:12px;height:12px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#febc2e}.dg{background:#28c840}
+.bbar{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:8px;padding:5px 14px;font-family:var(--mono);font-size:.78rem;color:var(--t3);display:flex;align-items:center;gap:8px}
+.vts{display:flex;gap:.75rem;padding:1.25rem 1.25rem 0;overflow-x:auto;border-bottom:1px solid var(--bdr);scrollbar-width:none}
+.vts::-webkit-scrollbar{display:none}
+.vtb{padding:.65rem 1.25rem;border-radius:10px 10px 0 0;background:rgba(255,255,255,.02);border:1px solid var(--bdr);border-bottom:none;color:var(--t3);font-weight:600;font-size:.85rem;cursor:pointer;transition:var(--tr);white-space:nowrap;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.vtb:hover{color:var(--t2);background:rgba(255,255,255,.05)}
+.vtb.act{background:var(--indigo);color:#fff;border-color:var(--indigo);box-shadow:0 4px 16px rgba(99,102,241,.4)}
+.vbody{position:relative;background:#0c1120}
+.vs{display:none;position:relative}
+.vs.act{display:block;animation:fsu .4s cubic-bezier(.4,0,.2,1)}
+@keyframes fsu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.vs img{width:100%;height:auto;display:block}
+.vso{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(6,8,16,.98) 0%,rgba(6,8,16,.7) 50%,transparent 100%);padding:3rem 2rem 1.75rem;display:flex;justify-content:space-between;align-items:flex-end;gap:1rem}
+.vsi h4{font-size:1.2rem;font-weight:700;margin-bottom:4px}
+.vsi p{font-size:.88rem;color:var(--t2);max-width:480px}
+.pdn{display:flex;gap:6px}
+.pd{width:8px;height:8px;border-radius:50%;background:var(--bdr);transition:all .3s;cursor:pointer}
+.pd.act{background:var(--indigo);width:22px;border-radius:4px}
+/* CHARTS */
+.cg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.5rem}
+.cc{background:linear-gradient(145deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.01) 100%);border:1px solid var(--bdr);border-radius:var(--r);padding:1.75rem;backdrop-filter:blur(10px);transition:var(--tr)}
+.cc:hover{border-color:var(--bdr-hi);box-shadow:var(--sh)}
+.chd{margin-bottom:1.5rem}
+.ctx{font-size:1rem;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.cds{font-size:.83rem;color:var(--t3)}
+.cw{position:relative;height:240px}
+.cw2{grid-column:1/-1}
+/* INSIGHTS */
+.ig2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem}
+.ic{background:linear-gradient(145deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.01) 100%);border:1px solid var(--bdr);border-radius:var(--r);padding:1.75rem;backdrop-filter:blur(10px);transition:var(--tr);position:relative;overflow:hidden}
+.ic::after{content:'';position:absolute;inset:0;background:var(--iglow,transparent);opacity:0;transition:opacity .4s;border-radius:inherit;pointer-events:none}
+.ic:hover{transform:translateY(-4px);border-color:var(--bdr-hi)}
+.ic:hover::after{opacity:1}
+.iico{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.25rem}
+.ic h4{font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
+.ic p{font-size:.9rem;color:var(--t2);line-height:1.65}
+.ic strong{color:var(--t1)}
+/* TECH */
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:1rem}
+.tc{background:var(--glass);border:1px solid var(--bdr);border-radius:14px;padding:1.25rem 1rem;text-align:center;transition:var(--tr)}
+.tc:hover{background:var(--glass2);border-color:var(--bdr-hi);transform:translateY(-3px)}
+.tci{font-size:1.8rem;margin-bottom:.6rem;display:block}
+.tcn{font-size:.82rem;font-weight:700;color:var(--t2)}
+.tcr{font-size:.72rem;color:var(--t3);margin-top:2px}
+/* ROADMAP */
+.rl{display:flex;flex-direction:column;gap:1rem;max-width:820px;margin:0 auto}
+.ri{display:flex;gap:1.25rem;align-items:flex-start;background:var(--glass);border:1px solid var(--bdr);border-radius:16px;padding:1.4rem 1.5rem;transition:var(--tr)}
+.ri:hover{background:var(--glass2);border-color:var(--bdr-hi)}
+.rdot{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.95rem;background:var(--rdb,rgba(99,102,241,.12));color:var(--rdc,#a5b4fc)}
+.ri h5{font-size:.95rem;font-weight:700;margin-bottom:3px}
+.ri p{font-size:.85rem;color:var(--t3)}
+.rtag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-left:.5rem;vertical-align:middle}
+.done{background:rgba(16,185,129,.12);color:#6ee7b7}
+.next{background:rgba(245,158,11,.12);color:#fcd34d}
+.plan{background:rgba(99,102,241,.12);color:#a5b4fc}
+/* CTA */
+.ctaw{position:relative;border-radius:var(--r2);overflow:hidden;background:linear-gradient(135deg,rgba(99,102,241,.18) 0%,rgba(139,92,246,.18) 50%,rgba(236,72,153,.12) 100%);border:1px solid var(--bdr-hi);padding:5rem 2rem;text-align:center}
+.ctaw::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='%236366f1' fill-opacity='0.04'/%3E%3C/svg%3E");pointer-events:none}
+.ctaw h3{font-size:clamp(1.75rem,3vw,2.5rem);font-weight:900;letter-spacing:-.03em;margin-bottom:1rem;position:relative}
+.ctaw p{color:var(--t2);font-size:1.1rem;max-width:600px;margin:0 auto 2.5rem;position:relative}
+.ctab{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;position:relative}
+/* FOOTER */
+footer{border-top:1px solid var(--bdr);padding:3rem 0;margin-top:0}
+.fi{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem}
+.fb{display:flex;flex-direction:column;gap:6px}
+.fbn{font-weight:800;font-size:1rem;letter-spacing:-.02em}
+.ftag{font-size:.82rem;color:var(--t3)}
+.flinks{display:flex;gap:1.5rem}
+.flinks a{color:var(--t3);font-size:.88rem;text-decoration:none;transition:color .2s;display:flex;align-items:center;gap:6px}
+.flinks a:hover{color:var(--t1)}
+.fcp{font-size:.8rem;color:var(--t3)}
+/* REVEAL */
+.rev{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.4,0,.2,1)}
+.rev.vis{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+/* MONO */
+.mb{font-family:var(--mono);font-size:.78rem;background:rgba(255,255,255,.04);border:1px solid var(--bdr);padding:3px 10px;border-radius:6px;color:var(--t3)}
+code{font-family:var(--mono);font-size:.9em;color:#a5b4fc}
+/* RESPONSIVE */
+@media(max-width:1024px){.cg2{grid-template-columns:1fr}.cw2{grid-column:auto}}
+@media(max-width:900px){.pa{display:none}.pf{gap:.75rem}}
+@media(max-width:768px){
+  .nls{display:none}
+  .ht{font-size:2.6rem}
+  .hst{flex-direction:column;gap:0}
+  .hsi{border-right:none;border-bottom:1px solid var(--bdr)}
+  .hsi:last-child{border-bottom:none}
+  .fi{flex-direction:column;align-items:flex-start}
+  .vso{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<canvas id="pc"></canvas>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="C ni">
+    <a href="#" class="nl"><div class="nb"><i class="fa-brands fa-youtube"></i></div><span>Social Analytics</span></a>
+    <ul class="nls">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#analytics">Analytics</a></li>
+      <li><a href="#insights">Insights</a></li>
+      <li><a href="#stack">Stack</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ul>
+    <div class="nc">
+      <a href="https://github.com/Rishikumar67/Rishi_25scs2040002265_iilmgn" target="_blank" class="btn bg"><i class="fa-brands fa-github"></i> GitHub</a>
+      <a href="https://github.com/Rishikumar67/Rishi_25scs2040002265_iilmgn/raw/main/dashboard/social_media_engagement_dashboard.pbix" class="btn bb" download><i class="fa-solid fa-file-arrow-down"></i> Download .PBIX</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="overview">
+  <div class="C"><div class="hc">
+    <div class="hey">
+      <span class="chip cr"><i class="fa-brands fa-youtube"></i> YouTube API v3</span>
+      <span class="chip cb"><i class="fa-brands fa-python"></i> Python / Pandas</span>
+      <span class="chip ca"><i class="fa-solid fa-database"></i> SQLite</span>
+      <span class="chip cg"><i class="fa-solid fa-chart-pie"></i> Power BI</span>
+    </div>
+    <h1 class="ht">Social Media<br/><span class="g">Engagement Analytics</span></h1>
+    <p class="hs">A production-grade end-to-end data pipeline collecting YouTube video metrics, engineering engagement KPIs, warehousing results in SQLite, and delivering insights via a 4-page interactive Power BI dashboard.</p>
+    <div class="ha">
+      <a href="https://github.com/Rishikumar67/Rishi_25scs2040002265_iilmgn/raw/main/dashboard/social_media_engagement_dashboard.pbix" class="btn by blg" download><i class="fa-solid fa-file-arrow-down"></i> Download Power BI (.PBIX)</a>
+      <a href="https://github.com/Rishikumar67/Rishi_25scs2040002265_iilmgn" target="_blank" class="btn bg blg"><i class="fa-brands fa-github"></i> View Source</a>
+      <a href="#dashboard" class="btn bb blg"><i class="fa-solid fa-play"></i> Explore Dashboard</a>
+    </div>
+    <div class="hst">
+      <div class="hsi"><div class="hsv" data-count="10" data-suffix="M">10M</div><div class="hsl">Total Views</div></div>
+      <div class="hsi"><div class="hsv" data-count="398" data-suffix="K">398K</div><div class="hsl">Total Likes</div></div>
+      <div class="hsi"><div class="hsv" data-count="89" data-suffix="K">89K</div><div class="hsl">Comments</div></div>
+      <div class="hsi"><div class="hsv" data-count="5.37" data-suffix="%">5.37%</div><div class="hsl">Avg Engagement</div></div>
+      <div class="hsi"><div class="hsv" data-count="200" data-suffix="">200</div><div class="hsl">Videos</div></div>
+    </div>
+  </div></div>
+  <div class="sck"><span>Scroll to explore</span><i class="fa-solid fa-chevron-down"></i></div>
+</section>
+
+<!-- PIPELINE -->
+<section class="sec-sm">
+  <div class="C">
+    <div class="shc rev">
+      <div class="sl"><i class="fa-solid fa-route"></i> Data Pipeline</div>
+      <h2 class="st">End-to-End <span>Architecture</span></h2>
+      <p class="sd">Seven automated stages from raw API ingestion to interactive dashboard delivery.</p>
+    </div>
+    <div class="pf rev">
+      <div class="ps"><div class="pi pyt"><i class="fa-brands fa-youtube"></i></div><span>YouTube<br/>API v3</span></div>
+      <div class="pa"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="ps"><div class="pi ppy"><i class="fa-brands fa-python"></i></div><span>Data<br/>Cleaning</span></div>
+      <div class="pa"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="ps"><div class="pi ppy"><i class="fa-solid fa-gear"></i></div><span>Feature<br/>Engineering</span></div>
+      <div class="pa"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="ps"><div class="pi pdb"><i class="fa-solid fa-database"></i></div><span>SQLite<br/>Storage</span></div>
+      <div class="pa"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="ps"><div class="pi psq"><i class="fa-solid fa-magnifying-glass"></i></div><span>25 SQL<br/>Queries</span></div>
+      <div class="pa"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="ps"><div class="pi pbi"><i class="fa-solid fa-chart-pie"></i></div><span>Power BI<br/>Dashboard</span></div>
+      <div class="pa"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="ps"><div class="pi pin"><i class="fa-solid fa-lightbulb"></i></div><span>Business<br/>Insights</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- KPI CARDS -->
+<section class="sec-sm">
+  <div class="C">
+    <div class="kg">
+      <div class="kc rev d1" style="--kgrad:linear-gradient(90deg,#6366f1,#8b5cf6);--kglow:rgba(99,102,241,.08);--kib:rgba(99,102,241,.1);--kic:#a5b4fc">
+        <div class="kh"><div class="kl">Total Views</div><div class="kiw"><i class="fa-solid fa-eye"></i></div></div>
+        <div class="kn">10M</div>
+        <div class="ks"><span class="up"><i class="fa-solid fa-arrow-trend-up"></i></span>&nbsp;Across all 200 analysed videos</div>
+      </div>
+      <div class="kc rev d2" style="--kgrad:linear-gradient(90deg,#ec4899,#f43f5e);--kglow:rgba(236,72,153,.08);--kib:rgba(236,72,153,.1);--kic:#f9a8d4">
+        <div class="kh"><div class="kl">Total Likes</div><div class="kiw"><i class="fa-solid fa-thumbs-up"></i></div></div>
+        <div class="kn">398K</div>
+        <div class="ks"><span class="up"><i class="fa-solid fa-heart"></i></span>&nbsp;Audience appreciation signals</div>
+      </div>
+      <div class="kc rev d3" style="--kgrad:linear-gradient(90deg,#06b6d4,#0ea5e9);--kglow:rgba(6,182,212,.08);--kib:rgba(6,182,212,.1);--kic:#67e8f9">
+        <div class="kh"><div class="kl">Total Comments</div><div class="kiw"><i class="fa-solid fa-comments"></i></div></div>
+        <div class="kn">89.3K</div>
+        <div class="ks"><span class="neu"><i class="fa-solid fa-message"></i></span>&nbsp;Direct viewer interactions</div>
+      </div>
+      <div class="kc rev d4" style="--kgrad:linear-gradient(90deg,#10b981,#34d399);--kglow:rgba(16,185,129,.08);--kib:rgba(16,185,129,.1);--kic:#6ee7b7">
+        <div class="kh"><div class="kl">Avg Engagement Rate</div><div class="kiw"><i class="fa-solid fa-bolt"></i></div></div>
+        <div class="kn">5.37%</div>
+        <div class="ks"><span class="neu"><i class="fa-solid fa-chart-line"></i></span>&nbsp;Median: 5.49% — above benchmark</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD VIEWER -->
+<section class="sec" id="dashboard">
+  <div class="C">
+    <div class="shc rev" style="margin-bottom:3rem">
+      <div class="sl"><i class="fa-solid fa-chart-pie"></i> Power BI Dashboard</div>
+      <h2 class="st">4-Page Interactive <span>Dashboard Showcase</span></h2>
+      <p class="sd">Built in Power BI Desktop with custom DAX measures, star schema, cross-filtering, and a polished dark theme. Screenshots auto-rotate every 6 seconds.</p>
+    </div>
+    <div class="vw rev">
+      <div class="bch">
+        <div class="bds"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+        <div class="bbar"><i class="fa-solid fa-lock" style="color:#10b981;font-size:.7rem"></i> app.powerbi.com / Social-Media-Engagement-Analytics-Dashboard</div>
+        <span class="mb">Power BI Service</span>
+      </div>
+      <div class="vts" id="vts">
+        <button class="vtb act" onclick="sv(0)" id="vt0"><i class="fa-solid fa-chart-line"></i> Executive Overview</button>
+        <button class="vtb" onclick="sv(1)" id="vt1"><i class="fa-solid fa-fire"></i> Engagement Analysis</button>
+        <button class="vtb" onclick="sv(2)" id="vt2"><i class="fa-solid fa-clock"></i> Posting-Time Analysis</button>
+        <button class="vtb" onclick="sv(3)" id="vt3"><i class="fa-solid fa-lightbulb"></i> Content Strategy</button>
+      </div>
+      <div class="vbody">
+        <div class="vs act" id="vs0">
+          <img src="screenshots/executive_overview.png" alt="Executive Overview" loading="lazy"/>
+          <div class="vso">
+            <div class="vsi"><h4>Page 1 — Executive Overview</h4><p>KPI cards, top-9 video bar chart, monthly view trend line, and channel / year / duration / performance slicers.</p></div>
+            <div class="pdn"><div class="pd act" onclick="sv(0)"></div><div class="pd" onclick="sv(1)"></div><div class="pd" onclick="sv(2)"></div><div class="pd" onclick="sv(3)"></div></div>
+          </div>
+        </div>
+        <div class="vs" id="vs1">
+          <img src="screenshots/engagement_analysis.png" alt="Engagement Analysis" loading="lazy"/>
+          <div class="vso">
+            <div class="vsi"><h4>Page 2 — Engagement Analysis</h4><p>Day-of-week engagement bars, views vs. likes scatter by performance tier, duration-category bars, and 4-tier performance donut.</p></div>
+            <div class="pdn"><div class="pd" onclick="sv(0)"></div><div class="pd act" onclick="sv(1)"></div><div class="pd" onclick="sv(2)"></div><div class="pd" onclick="sv(3)"></div></div>
+          </div>
+        </div>
+        <div class="vs" id="vs2">
+          <img src="screenshots/posting_time_analysis.png" alt="Posting-Time Analysis" loading="lazy"/>
+          <div class="vso">
+            <div class="vsi"><h4>Page 3 — Posting-Time Analysis</h4><p>Best day (Saturday 6.3%), best hour (Hour 1), best time group (Morning), and day × time-group heatmap matrix.</p></div>
+            <div class="pdn"><div class="pd" onclick="sv(0)"></div><div class="pd" onclick="sv(1)"></div><div class="pd act" onclick="sv(2)"></div><div class="pd" onclick="sv(3)"></div></div>
+          </div>
+        </div>
+        <div class="vs" id="vs3">
+          <img src="screenshots/content_strategy.png" alt="Content Strategy" loading="lazy"/>
+          <div class="vso">
+            <div class="vsi"><h4>Page 4 — Content Strategy</h4><p>Duration-category engagement, performance-category breakdown, 50 low-engagement video count, and automated key recommendations.</p></div>
+            <div class="pdn"><div class="pd" onclick="sv(0)"></div><div class="pd" onclick="sv(1)"></div><div class="pd" onclick="sv(2)"></div><div class="pd act" onclick="sv(3)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE CHARTS -->
+<section class="sec" id="analytics">
+  <div class="C">
+    <div class="shc rev" style="margin-bottom:3rem">
+      <div class="sl"><i class="fa-solid fa-chart-column"></i> Live Analytics</div>
+      <h2 class="st">Data-Driven <span>Visualisations</span></h2>
+      <p class="sd">Interactive Chart.js visualisations built from the processed <code>youtube_cleaned_data.csv</code> dataset.</p>
+    </div>
+    <div class="cg2">
+      <div class="cc rev d1">
+        <div class="chd"><div class="ctx"><i class="fa-solid fa-film" style="color:#6366f1"></i> Engagement by Video Duration</div><div class="cds">Avg engagement % grouped by video length — Medium (5–15 min) leads at 5.4%.</div></div>
+        <div class="cw"><canvas id="ch1"></canvas></div>
+      </div>
+      <div class="cc rev d2">
+        <div class="chd"><div class="ctx"><i class="fa-solid fa-calendar-week" style="color:#8b5cf6"></i> Engagement by Day of Week</div><div class="cds">Saturday delivers the strongest avg engagement rate at 6.3%.</div></div>
+        <div class="cw"><canvas id="ch2"></canvas></div>
+      </div>
+      <div class="cc rev d3">
+        <div class="chd"><div class="ctx"><i class="fa-solid fa-clock" style="color:#f59e0b"></i> Posting-Time Period Performance</div><div class="cds">Morning is the best time group; Late Night (5.56%) delivers the highest avg engagement.</div></div>
+        <div class="cw"><canvas id="ch3"></canvas></div>
+      </div>
+      <div class="cc rev d4">
+        <div class="chd"><div class="ctx"><i class="fa-solid fa-chart-pie" style="color:#06b6d4"></i> Video Performance Distribution</div><div class="cds">Average / Low / High / Viral 4-tier breakdown across the 200 analysed videos.</div></div>
+        <div class="cw"><canvas id="ch4"></canvas></div>
+      </div>
+      <div class="cc cw2 rev">
+        <div class="chd"><div class="ctx"><i class="fa-solid fa-chart-area" style="color:#10b981"></i> Monthly View Volume Trend</div><div class="cds">View counts by month show clear engagement spikes in mid-2022 and late-2024.</div></div>
+        <div class="cw" style="height:220px"><canvas id="ch5"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="sec" id="insights">
+  <div class="C">
+    <div class="shc rev" style="margin-bottom:3rem">
+      <div class="sl"><i class="fa-solid fa-star"></i> Key Findings</div>
+      <h2 class="st">Automated <span>Business Insights</span></h2>
+      <p class="sd">Recommendations generated by <code>src/insights.py</code> from real engagement patterns in the dataset.</p>
+    </div>
+    <div class="ig2">
+      <div class="ic rev d1" style="--iglow:linear-gradient(145deg,rgba(245,158,11,.04),transparent)">
+        <div class="iico" style="background:rgba(245,158,11,.1);color:#fcd34d"><i class="fa-solid fa-crown"></i></div>
+        <h4>Top-Performing Video</h4>
+        <p><strong>"SQL Project Ideas for Your Resume"</strong> reached <strong>1.31M views</strong>, followed by "Learn Dashboard the Right Way" at <strong>0.69M views</strong>.</p>
+      </div>
+      <div class="ic rev d2" style="--iglow:linear-gradient(145deg,rgba(99,102,241,.04),transparent)">
+        <div class="iico" style="background:rgba(99,102,241,.1);color:#a5b4fc"><i class="fa-solid fa-calendar-check"></i></div>
+        <h4>Best Publishing Window</h4>
+        <p>Publish on <strong>Saturday</strong> (avg 6.3%) during the <strong>Morning</strong> slot. Hour <strong>1</strong> delivers the best single-hour engagement rate.</p>
+      </div>
+      <div class="ic rev d3" style="--iglow:linear-gradient(145deg,rgba(6,182,212,.04),transparent)">
+        <div class="iico" style="background:rgba(6,182,212,.1);color:#67e8f9"><i class="fa-solid fa-ruler-horizontal"></i></div>
+        <h4>Optimal Video Length</h4>
+        <p><strong>Medium videos (5–15 min)</strong> achieve an avg engagement of <strong>5.4%</strong> — beating Long (5.3%) and Short (5.0%) formats across all channels tested.</p>
+      </div>
+      <div class="ic rev d4" style="--iglow:linear-gradient(145deg,rgba(16,185,129,.04),transparent)">
+        <div class="iico" style="background:rgba(16,185,129,.1);color:#6ee7b7"><i class="fa-solid fa-medal"></i></div>
+        <h4>Best-Performing Channel</h4>
+        <p>Six channels analysed: <strong>AnalyticsHub, BizAnalyst, CodeMaster, DataDriven, LearnWithAI</strong> — filter by channel in the dashboard to compare performance.</p>
+      </div>
+      <div class="ic rev d1" style="--iglow:linear-gradient(145deg,rgba(139,92,246,.04),transparent)">
+        <div class="iico" style="background:rgba(139,92,246,.1);color:#c4b5fd"><i class="fa-solid fa-crosshairs"></i></div>
+        <h4>50 Hidden Opportunities</h4>
+        <p>Identified <strong>50 videos</strong> with low engagement — prime targets for stronger CTAs, end screens, and pinned comment strategies.</p>
+      </div>
+      <div class="ic rev d2" style="--iglow:linear-gradient(145deg,rgba(236,72,153,.04),transparent)">
+        <div class="iico" style="background:rgba(236,72,153,.1);color:#f9a8d4"><i class="fa-solid fa-tag"></i></div>
+        <h4>Top Content Category</h4>
+        <p><strong>Category 28 (Science &amp; Technology)</strong> generated the highest median engagement of <strong>5.89%</strong> per view — prioritise production in this category.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section class="sec" id="stack">
+  <div class="C">
+    <div class="shc rev" style="margin-bottom:3rem">
+      <div class="sl"><i class="fa-solid fa-layer-group"></i> Technology Stack</div>
+      <h2 class="st">Built With <span>Best-in-Class</span> Tools</h2>
+      <p class="sd">Open-source Python libraries, enterprise BI tooling, and a production-ready project structure.</p>
+    </div>
+    <div class="tg rev">
+      <div class="tc"><span class="tci">🐍</span><div class="tcn">Python 3.10+</div><div class="tcr">Core Language</div></div>
+      <div class="tc"><span class="tci">🐼</span><div class="tcn">Pandas 2.1</div><div class="tcr">Data Manipulation</div></div>
+      <div class="tc"><span class="tci">📊</span><div class="tcn">Power BI</div><div class="tcr">Interactive Dashboard</div></div>
+      <div class="tc"><span class="tci">🗄️</span><div class="tcn">SQLite</div><div class="tcr">Data Warehouse</div></div>
+      <div class="tc"><span class="tci">🔴</span><div class="tcn">YouTube API v3</div><div class="tcr">Data Source</div></div>
+      <div class="tc"><span class="tci">📐</span><div class="tcn">SQLAlchemy</div><div class="tcr">Database ORM</div></div>
+      <div class="tc"><span class="tci">📓</span><div class="tcn">Jupyter</div><div class="tcr">EDA Notebooks</div></div>
+      <div class="tc"><span class="tci">📈</span><div class="tcn">Matplotlib</div><div class="tcr">Notebook Plots</div></div>
+      <div class="tc"><span class="tci">🔢</span><div class="tcn">NumPy</div><div class="tcr">Numerical Ops</div></div>
+      <div class="tc"><span class="tci">✅</span><div class="tcn">pytest</div><div class="tcr">Unit Testing</div></div>
+      <div class="tc"><span class="tci">🔑</span><div class="tcn">python-dotenv</div><div class="tcr">Config &amp; Secrets</div></div>
+      <div class="tc"><span class="tci">🐙</span><div class="tcn">GitHub</div><div class="tcr">Version Control</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="sec" id="roadmap">
+  <div class="C">
+    <div class="shc rev" style="margin-bottom:3rem">
+      <div class="sl"><i class="fa-solid fa-road"></i> Future Roadmap</div>
+      <h2 class="st">What's <span>Coming Next</span></h2>
+      <p class="sd">Planned improvements to evolve this project from a portfolio demo into a production analytics platform.</p>
+    </div>
+    <div class="rl">
+      <div class="ri rev" style="--rdb:rgba(16,185,129,.1);--rdc:#6ee7b7"><div class="rdot"><i class="fa-solid fa-check"></i></div><div><h5>End-to-End Python Pipeline <span class="rtag done">Done</span></h5><p>YouTube API ingestion &rarr; Pandas cleaning &rarr; Feature engineering &rarr; SQLite storage &rarr; Business insights report.</p></div></div>
+      <div class="ri rev d1" style="--rdb:rgba(16,185,129,.1);--rdc:#6ee7b7"><div class="rdot"><i class="fa-solid fa-check"></i></div><div><h5>4-Page Power BI Dashboard <span class="rtag done">Done</span></h5><p>Executive Overview, Engagement Analysis, Posting-Time Analysis, and Content Strategy with custom DAX and star schema.</p></div></div>
+      <div class="ri rev d2" style="--rdb:rgba(245,158,11,.1);--rdc:#fcd34d"><div class="rdot"><i class="fa-solid fa-hammer"></i></div><div><h5>Scheduled Incremental Data Collection <span class="rtag next">Up Next</span></h5><p>GitHub Actions cron job to refresh the dataset weekly using the real YouTube Data API v3.</p></div></div>
+      <div class="ri rev d3" style="--rdb:rgba(245,158,11,.1);--rdc:#fcd34d"><div class="rdot"><i class="fa-solid fa-hammer"></i></div><div><h5>Streamlit Live Dashboard <span class="rtag next">Up Next</span></h5><p>Deploy a Streamlit web app version to Streamlit Cloud for public access without Power BI Desktop installed.</p></div></div>
+      <div class="ri rev d4" style="--rdb:rgba(99,102,241,.1);--rdc:#a5b4fc"><div class="rdot"><i class="fa-solid fa-brain"></i></div><div><h5>NLP Comment Sentiment Analysis <span class="rtag plan">Planned</span></h5><p>Apply VADER / BERT sentiment models on comment text to measure audience mood alongside raw engagement counts.</p></div></div>
+      <div class="ri rev" style="--rdb:rgba(99,102,241,.1);--rdc:#a5b4fc"><div class="rdot"><i class="fa-solid fa-image"></i></div><div><h5>Thumbnail Computer Vision Scoring <span class="rtag plan">Planned</span></h5><p>Use a CNN to rank thumbnail click-through potential and correlate visual features with engagement rate.</p></div></div>
+      <div class="ri rev d1" style="--rdb:rgba(99,102,241,.1);--rdc:#a5b4fc"><div class="rdot"><i class="fa-brands fa-instagram"></i></div><div><h5>Multi-Platform Cross-Analysis <span class="rtag plan">Planned</span></h5><p>Extend to Instagram Reels and TikTok via their official APIs for a unified cross-platform engagement dashboard.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sec">
+  <div class="C">
+    <div class="ctaw rev">
+      <h3>Ready to Explore the Full Dashboard?</h3>
+      <p>Download the Power BI file (.PBIX), browse the Python source code on GitHub, or fork the repo to run it with your own YouTube channel data.</p>
+      <div class="ctab">
+        <a href="https://github.com/Rishikumar67/Rishi_25scs2040002265_iilmgn/raw/main/dashboard/social_media_engagement_dashboard.pbix" class="btn by blg" download><i class="fa-solid fa-file-arrow-down"></i> Download .PBIX File</a>
+        <a href="https://github.com/Rishikumar67/Rishi_25scs2040002265_iilmgn" target="_blank" class="btn bg blg"><i class="fa-brands fa-github"></i> View on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="C">
+    <div class="fi">
+      <div class="fb">
+        <div class="fbn">📊 Social Media Engagement Analytics</div>
+        <div class="ftag">YouTube API v3 → Python → SQLite → Power BI</div>
+      </div>
+      <div class="flinks">
+        <a href="https://github.com/Rishikumar67/Rishi_25scs2040002265_iilmgn" target="_blank"><i class="fa-brands fa-github"></i> GitHub Repo</a>
+        <a href="https://github.com/Rishikumar67/Rishi_25scs2040002265_iilmgn/blob/main/dashboard/power_bi_dashboard_guide.md" target="_blank"><i class="fa-solid fa-book-open"></i> Dashboard Guide</a>
+        <a href="https://github.com/Rishikumar67/Rishi_25scs2040002265_iilmgn/blob/main/reports/business_insights.md" target="_blank"><i class="fa-solid fa-file-lines"></i> Insights Report</a>
+      </div>
+      <div class="fcp">Built with ❤️ for data analytics portfolio · MIT License</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* PARTICLES */
+(function(){
+  const c=document.getElementById('pc'),ctx=c.getContext('2d');
+  let W,H,P=[];
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight}
+  rs();window.addEventListener('resize',rs);
+  const rand=(a,b)=>Math.random()*(b-a)+a;
+  class Pt{constructor(){this.x=rand(0,W);this.y=rand(0,H);this.r=rand(.5,1.8);this.vx=rand(-.15,.15);this.vy=rand(-.15,.15);this.a=rand(.1,.45);this.h=[240,260,280,200][Math.floor(Math.random()*4)]}
+  up(){this.x+=this.vx;this.y+=this.vy;if(this.x<0)this.x=W;if(this.x>W)this.x=0;if(this.y<0)this.y=H;if(this.y>H)this.y=0}
+  dr(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`hsla(${this.h},80%,75%,${this.a})`;ctx.fill()}}
+  for(let i=0;i<90;i++)P.push(new Pt());
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<P.length;i++){for(let j=i+1;j<P.length;j++){const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){ctx.beginPath();ctx.strokeStyle=`rgba(99,102,241,${.05*(1-d/120)})`;ctx.lineWidth=.5;ctx.moveTo(P[i].x,P[i].y);ctx.lineTo(P[j].x,P[j].y);ctx.stroke()}}}
+    P.forEach(p=>{p.up();p.dr()});requestAnimationFrame(loop)}
+  loop();
+})();
+
+/* VIEWER */
+let aIdx=0,aT=setInterval(()=>{aIdx=(aIdx+1)%4;sv(aIdx)},6000);
+function sv(i){
+  document.querySelectorAll('.vs').forEach((s,j)=>s.classList.toggle('act',i===j));
+  document.querySelectorAll('.vtb').forEach((t,j)=>t.classList.toggle('act',i===j));
+}
+document.querySelectorAll('.vtb,.pd').forEach(el=>el.addEventListener('click',()=>clearInterval(aT)));
+
+/* REVEAL */
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.1});
+document.querySelectorAll('.rev').forEach(el=>obs.observe(el));
+
+/* COUNTUP */
+function cu(el){
+  const t=parseFloat(el.dataset.count),sf=el.dataset.suffix||'',dur=1800,s=performance.now();
+  function step(n){const p=Math.min((n-s)/dur,1),e=1-Math.pow(1-p,3),v=(t*e).toFixed(t%1!==0?2:0);el.textContent=v+sf;if(p<1)requestAnimationFrame(step)}
+  requestAnimationFrame(step);
+}
+const cobs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cu(e.target);cobs.unobserve(e.target)}}),{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>cobs.observe(el));
+
+/* CHARTS */
+window.addEventListener('DOMContentLoaded',()=>{
+  Chart.defaults.color='#64748b';
+  Chart.defaults.font.family="'Inter',sans-serif";
+  Chart.defaults.font.size=12;
+  const gc='rgba(255,255,255,0.05)',tc='#475569';
+  const bs={y:{grid:{color:gc},ticks:{color:tc}},x:{grid:{display:false},ticks:{color:tc}}};
+  const tip=(bc,label)=>({backgroundColor:'rgba(12,17,32,.95)',borderColor:bc,borderWidth:1,callbacks:{label:ctx=>` ${label(ctx)}`}});
+
+  new Chart(document.getElementById('ch1'),{type:'bar',data:{labels:['Short < 5m','Medium 5–15m','Long > 15m'],datasets:[{label:'Avg Engagement %',data:[5.0,5.4,5.3],backgroundColor:['rgba(99,102,241,.75)','rgba(139,92,246,.9)','rgba(168,85,247,.65)'],borderRadius:10,borderSkipped:false,hoverBackgroundColor:['#6366f1','#8b5cf6','#a855f7']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip('rgba(99,102,241,.3)',c=>`${c.parsed.y}%`)},scales:bs,animation:{duration:1200,easing:'easeOutQuart'}}});
+
+  new Chart(document.getElementById('ch2'),{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Engagement %',data:[5.1,5.4,5.5,4.9,5.2,6.3,5.4],borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,.1)',fill:true,tension:.45,pointRadius:5,pointBackgroundColor:'#8b5cf6',pointHoverRadius:8,pointHoverBackgroundColor:'#fff',borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip('rgba(139,92,246,.3)',c=>`${c.parsed.y}%`)},scales:bs,animation:{duration:1400,easing:'easeOutQuart'}}});
+
+  new Chart(document.getElementById('ch3'),{type:'bar',data:{labels:['Morning','Afternoon','Evening','Night','Late Night'],datasets:[{label:'Engagement %',data:[5.59,4.73,5.49,5.26,5.56],backgroundColor:['rgba(245,158,11,.9)','rgba(245,158,11,.5)','rgba(245,158,11,.65)','rgba(245,158,11,.55)','rgba(245,158,11,.85)'],borderRadius:10,borderSkipped:false,hoverBackgroundColor:'#f59e0b'}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip('rgba(245,158,11,.3)',c=>`${c.parsed.x}%`)},scales:{x:{grid:{color:gc},ticks:{color:tc}},y:{grid:{display:false},ticks:{color:tc}}},animation:{duration:1200,easing:'easeOutQuart'}}});
+
+  new Chart(document.getElementById('ch4'),{type:'doughnut',data:{labels:['Average','Low','High','Viral'],datasets:[{data:[100,50,40,10],backgroundColor:['rgba(99,102,241,.85)','rgba(236,72,153,.75)','rgba(16,185,129,.85)','rgba(139,92,246,.9)'],hoverBackgroundColor:['#6366f1','#ec4899','#10b981','#8b5cf6'],borderColor:'rgba(12,17,32,1)',borderWidth:3,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',padding:16,font:{size:12},usePointStyle:true}},tooltip:{backgroundColor:'rgba(12,17,32,.95)',borderColor:'rgba(255,255,255,.08)',borderWidth:1}},animation:{duration:1400,easing:'easeOutQuart'}}});
+
+  new Chart(document.getElementById('ch5'),{type:'line',data:{labels:['Jan 22','Apr 22','Jul 22','Oct 22','Jan 23','Apr 23','Jul 23','Oct 23','Jan 24','Apr 24','Jul 24','Oct 24'],datasets:[{label:'Monthly Views',data:[520000,890000,1200000,780000,640000,950000,1100000,830000,720000,1050000,1380000,960000],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.08)',fill:true,tension:.45,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#10b981',pointHoverRadius:7,pointHoverBackgroundColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip('rgba(16,185,129,.3)',c=>`${(c.parsed.y/1e6).toFixed(2)}M views`)},scales:bs,animation:{duration:1600,easing:'easeOutQuart'}}});
+});
+</script>
+</body>
+</html>
